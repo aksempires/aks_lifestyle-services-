@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFAR — Outstation Cabs | Car Rentals &amp; Taxi</title>
+  <meta name="description" content="SAFAR — Vindhya's Premier Intercity Cabs, Local Rentals, Airport Transfers, Darshan Packages, and VIP Wedding Fleet by AKS Lifestyle &amp; Services (AKS Empire).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+
+  <!-- =========================================================
+       PAGE 1: HOME & SEARCH VIEW (Ocean Blue + Crisp White Theme)
+       ========================================================= -->
+  <div class="view-page active" id="viewHome">
+    <header class="app-header">
+      <div class="header-wave" aria-hidden="true"></div>
+      <div class="container header-inner">
+        <a class="brand-cluster" href="#top" aria-label="SAFAR Home">
+          <div class="logo-tile">
+            <img id="headerLogo" src="assets/safar-logo.png" alt="SAFAR Logo" width="44" height="44">
+          </div>
+          <div class="brand-meta">
+            <h1 class="header-title" id="headerMainTitle">Outstation Cabs</h1>
+            <p class="header-sub" id="headerBrandSub">SAFAR • Car Rentals &amp; Taxi</p>
+          </div>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Desktop Navigation">
+          <a href="#booking" data-i18n="navBook">Book Cab</a>
+          <a href="#packages" data-i18n="navTours">Darshan &amp; Tours</a>
+          <a href="#wedding" data-i18n="navWedding">Wedding VIP</a>
+          <a href="#reviews" data-i18n="navReviews">Reviews</a>
+          <a href="#support" data-i18n="navSupport">24×7 Help</a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="circle-icon-btn" id="langToggle" type="button" aria-label="Switch Language">हिं</button>
+          <button class="circle-icon-btn" id="menuToggle" type="button" aria-label="Open Menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 20a7 7 0 0 1 14 0"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Menu Drawer -->
+      <div class="quick-drawer" id="quickDrawer" aria-hidden="true">
+        <div class="container drawer-inner">
+          <div class="drawer-links">
+            <a href="#booking" data-i18n="navBook">Book Cab</a>
+            <a href="#offers" data-i18n="navOffers">Offers &amp; Promos</a>
+            <a href="#packages" data-i18n="navTours">Darshan &amp; Tours</a>
+            <a href="#wedding" data-i18n="navWedding">Wedding VIP</a>
+            <a href="#reviews" data-i18n="navReviews">Reviews</a>
+            <a href="#support" data-i18n="navSupport">24×7 Help</a>
+          </div>
+          <div class="drawer-foot">
+            <a class="drawer-call" id="drawerCallLink" href="tel:+919630115035">Call 24×7: +91 96301 15035</a>
+            <a class="drawer-wa" id="drawerWaLink" href="https://wa.me/919630115035" target="_blank" rel="noopener">WhatsApp Support</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="page-body">
+      <!-- BOOKING CARD -->
+      <section class="booking-section" id="booking">
+        <div class="container booking-wrap">
+          <div class="booking-card">
+            <div class="card-kicker-row">
+              <span class="kicker-line"></span>
+              <span class="card-kicker" id="bookingBanner">VINDHYA'S PREMIER INTERCITY CABS</span>
+              <span class="kicker-line"></span>
+            </div>
+
+            <div class="segmented-tabs" role="tablist" aria-label="Trip Type">
+              <button class="seg-tab active" type="button" data-trip="oneway">
+                <strong data-i18n="tabOneWay">ONE WAY</strong>
+                <span data-i18n="subOneWay">Drop-off only</span>
+              </button>
+              <button class="seg-tab" type="button" data-trip="roundtrip">
+                <strong data-i18n="tabRound">ROUND TRIP</strong>
+                <span data-i18n="subRound">Return with same cab</span>
+              </button>
+              <button class="seg-tab desktop-only-tab" type="button" data-trip="local">
+                <strong data-i18n="tabLocal">LOCAL</strong>
+                <span data-i18n="subLocal">Hourly packages</span>
+              </button>
+              <button class="seg-tab desktop-only-tab" type="button" data-trip="airport">
+                <strong data-i18n="tabAirport">AIRPORT</strong>
+                <span data-i18n="subAirport">Pickup / Drop</span>
+              </button>
+            </div>
+
+            <form id="bookingForm" autocomplete="off">
+              <div class="route-stack">
+                <div class="soft-field">
+                  <span class="field-pin" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"></path>
+                      <circle cx="12" cy="11" r="2.2"></circle>
+                    </svg>
+                  </span>
+                  <div class="field-body">
+                    <label for="pickupCity" data-i18n="lblFrom">FROM</label>
+                    <input type="text" id="pickupCity" list="cityList" value="Rewa, Madhya Pradesh" placeholder="Enter pickup city" required>
+                  </div>
+                </div>
+
+                <button class="swap-circle" id="swapBtn" type="button" aria-label="Swap Pickup and Drop" title="Swap Cities">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 16V4m0 0L4 7m3-3 3 3"></path>
+                    <path d="M17 8v12m0 0 3-3m-3 3-3-3"></path>
+                  </svg>
+                </button>
+
+                <div class="soft-field" id="dropFieldWrap">
+                  <span class="field-pin" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"></path>
+                      <circle cx="12" cy="11" r="2.2"></circle>
+                    </svg>
+                  </span>
+                  <div class="field-body">
+                    <label for="dropCity" id="dropLabel" data-i18n="lblTo">TO</label>
+                    <input type="text" id="dropCity" list="cityList" value="Prayagraj, Uttar Pradesh" placeholder="Enter destination city">
+                  </div>
+                </div>
+
+                <!-- Local Package Selector (shown on Local mode) -->
+                <div class="soft-field hidden-el" id="localPkgWrap">
+                  <span class="field-pin" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 7v5l3 2"></path>
+                    </svg>
+                  </span>
+                  <div class="field-body">
+                    <label for="localPackage" data-i18n="lblLocalPkg">LOCAL PACKAGE</label>
+                    <select id="localPackage">
+                      <option value="2h20">2 Hours • 20 km</option>
+                      <option value="4h40">4 Hours • 40 km</option>
+                      <option value="6h60">6 Hours • 60 km</option>
+                      <option value="8h80" selected>8 Hours • 80 km (Standard)</option>
+                      <option value="12h120">12 Hours • 120 km (Full Day)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <datalist id="cityList"></datalist>
+
+              <div class="stops-list" id="stopsContainer"></div>
+
+              <div class="route-actions-row" id="routeTools">
+                <div class="stop-row-left">
+                  <button class="add-stop-pill" id="addStopBtn" type="button">+ ADD A STOP</button>
+                  <span class="new-badge">NEW</span>
+                </div>
+                <div class="est-dist-pill">
+                  <span data-i18n="lblEstDist">Estimated Distance:</span>
+                  <input type="number" id="customKm" min="10" max="3000" value="149" aria-label="Estimated Distance in km">
+                  <span>km</span>
+                </div>
+              </div>
+
+              <div class="soft-field trip-start-card">
+                <div class="field-body full-w">
+                  <label data-i18n="lblStart">TRIP START</label>
+                  <div class="dt-row">
+                    <input type="date" id="tripDate" aria-label="Trip Start Date" required>
+                    <input type="time" id="tripTime" value="09:00" aria-label="Pickup Time" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="round-extra-grid hidden-el" id="returnDateWrap">
+                <div class="soft-field">
+                  <div class="field-body full-w">
+                    <label for="returnDate" data-i18n="lblReturn">RETURN DATE</label>
+                    <input type="date" id="returnDate">
+                  </div>
+                </div>
+                <div class="soft-field">
+                  <div class="field-body full-w">
+                    <label for="waitHours">RETURN TIME</label>
+                    <input type="time" id="returnTime" value="21:00">
+                  </div>
+                </div>
+              </div>
+
+              <button class="btn-orange btn-full" type="submit" data-i18n="btnExplore">EXPLORE CABS</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTO-SLIDING SINGLE-LINE CAROUSEL 1: SAFAR, PROMO CODES & TRUSTED DRIVERS -->
+      <section class="content-block" id="offers">
+        <div class="container">
+          <div class="auto-slider" id="bannerSlider" data-speed="0.55">
+            <div class="slider-track" id="bannerTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTO-SLIDING SINGLE-LINE CAROUSEL 2: DARSHAN & TOUR PACKAGES -->
+      <section class="content-block" id="packages">
+        <div class="container">
+          <div class="block-head">
+            <h2 class="block-title">DARSHAN &amp; TOUR PACKAGES</h2>
+            <span class="block-sub-gold">Tap to Quick Book</span>
+          </div>
+          <div class="auto-slider" id="packageSlider" data-speed="0.5">
+            <div class="slider-track" id="packagesTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEDDING & VIP FLEET -->
+      <section class="content-block" id="wedding">
+        <div class="container">
+          <div class="wedding-banner">
+            <div class="wedding-left">
+              <span class="wedding-pill" id="weddingBadge">WEDDING &amp; VIP FLEET</span>
+              <h2 class="wedding-title" id="weddingTitle">Scorpio N • Innova Crysta • Verna</h2>
+              <p class="wedding-desc" id="weddingDesc">Decorated cars &amp; bulk Baraat bookings in Rewa &amp; Vindhya</p>
+              <div class="wedding-tags" id="weddingChips"></div>
+            </div>
+            <button class="btn-yellow" id="bookEventBtn" type="button">Book Event</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTO-SLIDING SINGLE-LINE CAROUSEL 3: REVIEWS -->
+      <section class="content-block" id="reviews">
+        <div class="container">
+          <div class="block-head">
+            <h2 class="block-title" id="reviewsKicker">★ 4.9 RATED IN VINDHYA</h2>
+            <span class="block-sub-white" id="reviewsCountPill">2,500+ Happy Trips</span>
+          </div>
+          <div class="auto-slider" id="reviewSlider" data-speed="0.45">
+            <div class="slider-track" id="reviewsTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAY HELLO TO YOUR TRAVEL EXPERT -->
+      <section class="content-block" id="support">
+        <div class="container">
+          <div class="expert-card">
+            <div class="expert-left">
+              <span class="expert-kicker">SAY HELLO TO,</span>
+              <h2 class="expert-title" id="expertTitle">YOUR TRAVEL EXPERT</h2>
+              <p class="expert-desc" id="expertDesc">Get expert advice for smarter travel plans!</p>
+            </div>
+            <div class="expert-btns">
+              <a class="btn-call-pill" id="expertCallBtn" href="tel:+919630115035">Call Expert | 24×7</a>
+              <a class="btn-wa-pill" id="expertWaBtn" href="https://wa.me/919630115035" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OUR UNITS -->
+      <section class="content-block" id="units">
+        <div class="container">
+          <div class="block-head">
+            <h2 class="block-title">OUR UNITS</h2>
+            <a class="block-sub-gold" href="https://aksempire.com" target="_blank" rel="noopener">AKS Empire HQ</a>
+          </div>
+          <div class="units-grid" id="unitsGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong id="footerBrandName">SAFAR • Car Rentals &amp; Taxi</strong>
+          <p id="footerAbout">A venture of AKS Lifestyle &amp; Services (AKS Empire) — Govindgarh, District Rewa, Madhya Pradesh.</p>
+        </div>
+        <div class="footer-links">
+          <a id="footerPhone" href="tel:+919630115035">+91 96301 15035</a>
+          <a id="footerEmail" href="mailto:contact@aksempire.com">contact@aksempire.com</a>
+        </div>
+      </div>
+      <div class="container footer-copy">
+        <span>© <span id="year">2026</span> <span id="footerCopyright">SAFAR — AKS Empire. All Rights Reserved.</span></span>
+        <span id="footerAddress">Govindgarh, District Rewa (M.P.)</span>
+      </div>
+    </footer>
+
+    <!-- WHITE MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav" aria-label="Quick Trip Switcher">
+      <button class="bnav-btn active" type="button" data-trip="oneway">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="18" r="2.5"></circle>
+          <path d="M8.5 16.5 15.5 7.5"></path>
+          <circle cx="18" cy="6" r="2.5"></circle>
+        </svg>
+        <span data-i18n="tabOneWay">ONE WAY</span>
+      </button>
+      <button class="bnav-btn" type="button" data-trip="roundtrip">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="7" width="12" height="13" rx="2"></rect>
+          <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          <path d="M10 11v5M14 11v5"></path>
+        </svg>
+        <span data-i18n="tabRound">ROUND TRIP</span>
+      </button>
+      <button class="bnav-btn" type="button" data-trip="local">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"></path>
+          <circle cx="12" cy="11" r="2.5"></circle>
+        </svg>
+        <span data-i18n="tabLocal">LOCAL</span>
+      </button>
+      <button class="bnav-btn" type="button" data-trip="airport">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"></path>
+        </svg>
+        <span data-i18n="tabAirport">AIRPORT</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       PAGE 2: EXPLORE CABS & AUTOMATIC FARE SELECTION SCREEN
+       ========================================================= -->
+  <div class="view-page light-page" id="viewCabs">
+    <header class="sub-header">
+      <div class="container sub-header-top">
+        <button class="back-btn" id="cabsBackBtn" type="button" aria-label="Back to Search">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        </button>
+        <div class="sub-route-info">
+          <span class="sub-trip-type" id="p2TripType">ONE WAY</span>
+          <strong class="sub-route-title" id="p2RouteTitle">Rewa, Madhya Pradesh - Prayagraj</strong>
+          <small class="sub-route-meta" id="p2RouteMeta">23-12-2026 | 09:00 AM</small>
+        </div>
+        <button class="modify-btn" id="modifySearchBtn" type="button">Modify</button>
+      </div>
+
+      <!-- Category Filter Strip -->
+      <div class="container cat-strip" id="cabCatStrip" role="tablist" aria-label="Cab Category">
+        <button class="cat-pill active" type="button" data-cat="All">All</button>
+        <button class="cat-pill" type="button" data-cat="Hatchback">Hatchback</button>
+        <button class="cat-pill" type="button" data-cat="Sedan">Sedan</button>
+        <button class="cat-pill" type="button" data-cat="SUV">SUV</button>
+        <button class="cat-pill" type="button" data-cat="Premium">Premium</button>
+      </div>
+    </header>
+
+    <div class="container sub-body">
+      <!-- Dark Blue Trust Strip -->
+      <div class="trust-strip-card">
+        <div class="ts-item">
+          <span class="ts-circle">₹</span>
+          <span>Book at Zero</span>
+        </div>
+        <div class="ts-item">
+          <span class="ts-circle">✓</span>
+          <span>Trusted Drivers</span>
+        </div>
+        <div class="ts-item">
+          <span class="ts-circle">☎</span>
+          <span>24×7 Support</span>
+        </div>
+      </div>
+
+      <!-- Context Note -->
+      <div class="trip-info-note" id="p2TripNote">
+        <span class="info-i">i</span>
+        <span>Note: One-way trip fares are all-inclusive of cab &amp; fuel for the selected route distance.</span>
+      </div>
+
+      <!-- Auto-Calculated Cab Cards List (NO per-km rate shown!) -->
+      <div class="cabs-list" id="cabsList"></div>
+    </div>
+
+    <!-- Floating Call Expert Pill -->
+    <a class="floating-call-pill" id="p2CallBtn" href="tel:+919630115035">
+      <span>☎</span>
+      <span>Call Expert | 24×7</span>
+    </a>
+  </div>
+
+  <!-- =========================================================
+       PAGE 3: CHECKOUT, CONTACT DETAILS & PAYMENT SELECTION
+       ========================================================= -->
+  <div class="view-page light-page" id="viewCheckout">
+    <header class="sub-header">
+      <div class="container sub-header-top">
+        <button class="back-btn" id="checkoutBackBtn" type="button" aria-label="Back to Cabs">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        </button>
+        <div class="sub-route-info">
+          <strong class="sub-route-title" id="p3RouteTitle">Rewa, Madhya Pradesh - Prayagraj</strong>
+          <small class="sub-route-meta" id="p3RouteMeta">23-12-2026 | 09:00 AM • One Way</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="container checkout-body">
+      <!-- Selected Cab Summary Card -->
+      <div class="selected-cab-card">
+        <div class="sc-top">
+          <div class="sc-left">
+            <div class="sc-img-box" id="p3CarImgBox"></div>
+            <div>
+              <h2 id="p3CarName">Swift</h2>
+              <p class="sc-sub" id="p3CarMeta">or similar • Hatchback</p>
+              <span class="fuel-tag" id="p3CarFuel">CNG / Diesel</span>
+            </div>
+          </div>
+          <div class="sc-price-col">
+            <strong id="p3BaseFare">₹2,757</strong>
+            <small id="p3TaxesLine">+ ₹663 (Taxes &amp; Charges)</small>
+          </div>
+        </div>
+
+        <div class="sc-specs-row">
+          <div class="sc-specs-left" id="p3SpecsRow"></div>
+          <button class="fare-breakup-trigger" id="openBreakupTop" type="button">Fare breakup</button>
+        </div>
+
+        <div class="sc-policy-grid">
+          <div class="sc-pol-box">
+            <strong>⇄</strong>
+            <span id="p3TripDesc">1 pickup, 1 drop</span>
+          </div>
+          <div class="sc-pol-box">
+            <strong>✓</strong>
+            <span>Free cancellation till 1 hr before ride</span>
+          </div>
+        </div>
+
+        <div class="sc-yellow-note">
+          Cab &amp; driver details will be shared <strong>1 hour before ride.</strong>
+        </div>
+      </div>
+
+      <!-- Optional Promo Code Strip -->
+      <div class="checkout-card promo-checkout">
+        <div class="pc-head">
+          <strong>Apply Promo Code</strong>
+          <div class="pc-chips" id="p3PromoChips"></div>
+        </div>
+        <div class="pc-input-row">
+          <input type="text" id="p3PromoInput" placeholder="Enter code (e.g. AKS100)">
+          <button class="btn-blue-sm" id="p3ApplyPromoBtn" type="button">Apply</button>
+        </div>
+        <div class="pc-feedback" id="p3PromoFeedback"></div>
+      </div>
+
+      <!-- Contact & Pickup Details Card -->
+      <form class="checkout-card" id="checkoutForm">
+        <h3 class="cc-title">Contact &amp; Pickup Details</h3>
+
+        <div class="co-field">
+          <label for="coName">Full Name *</label>
+          <input type="text" id="coName" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="co-phone-row">
+          <div class="co-code">+91</div>
+          <div class="co-field flex-1">
+            <label for="coPhone">Mobile No. *</label>
+            <input type="tel" id="coPhone" placeholder="10-digit mobile number" maxlength="12" required>
+          </div>
+        </div>
+
+        <div class="co-field">
+          <label for="coPickupAddr">Exact Pickup Address / Landmark *</label>
+          <input type="text" id="coPickupAddr" placeholder="House no, colony, railway station, or landmark" required>
+        </div>
+
+        <div class="co-field">
+          <label for="coEmail">Email ID (Optional)</label>
+          <input type="email" id="coEmail" placeholder="For booking receipt copy">
+        </div>
+
+        <div class="co-field">
+          <label for="coNote">Special Request (Optional)</label>
+          <input type="text" id="coNote" placeholder="Extra luggage, flower decor, flight no...">
+        </div>
+      </form>
+    </div>
+
+    <!-- Sticky Bottom Payment Bar (Exact Reference UX) -->
+    <div class="checkout-dock">
+      <div class="savings-pill hidden-el" id="p3SavingsPill">🎉 You saved ₹220 on this booking</div>
+      <div class="dock-summary-strip">
+        <span id="p3ReserveText">Pay ₹800 now to reserve, rest ₹2,400 to the driver</span>
+        <button class="fare-breakup-trigger" id="openBreakupBottom" type="button">Fare breakup</button>
+      </div>
+      <div class="container dock-controls">
+        <button class="pay-opt" type="button" data-paymode="zero">
+          <strong>Book at ₹0</strong>
+          <span>Pay later</span>
+        </button>
+        <button class="pay-opt active" type="button" data-paymode="part">
+          <em class="save-mini" id="saveMiniPart">Save ₹220</em>
+          <strong>Pay 25%</strong>
+          <span id="payPartAmt">₹800</span>
+        </button>
+        <button class="pay-opt" type="button" data-paymode="full">
+          <em class="save-mini" id="saveMiniFull">Save ₹220</em>
+          <strong>Pay 100%</strong>
+          <span id="payFullAmt">₹3,200</span>
+        </button>
+        <button class="btn-orange dock-cta" id="confirmCheckoutBtn" type="button">
+          <span id="dockCtaTop">PAY NOW</span>
+          <strong id="dockCtaAmt">₹800</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FARE BREAKUP BOTTOM SHEET MODAL (Exact Screenshot Match)
+       ========================================================= -->
+  <div class="sheet-backdrop" id="breakupModal" aria-hidden="true">
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="breakupTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="breakupTitle">Fare Breakup</h3>
+        <button class="sheet-close" id="closeBreakupBtn" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="sheet-body" id="breakupContent"></div>
+    </div>
+  </div>
+
+  <!-- Optional Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=3"></script>
+  <script src="script.js?v=3" defer></script>
+</body>
+</html>

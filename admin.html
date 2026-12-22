@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFAR — Private Admin Panel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ocean-top: #0b5378;
+      --ocean-mid: #006da6;
+      --blue: #0088c6;
+      --blue-dark: #0369a1;
+      --blue-soft: #e0f2fe;
+      --orange: #f2741f;
+      --bg: #eef4fa;
+      --white: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: "Plus Jakarta Sans", system-ui, Arial, sans-serif; line-height: 1.5; min-height: 100vh; }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(160deg, var(--ocean-top), var(--ocean-mid) 55%, #004e7c);
+    }
+    .login-card {
+      width: min(410px, 100%); background: var(--white); border-radius: 24px; padding: 28px 24px;
+      box-shadow: 0 24px 54px rgba(0, 26, 52, 0.35);
+    }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-logo { width: 50px; height: 50px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--border); padding: 5px; display: flex; align-items: center; justify-content: center; }
+    .login-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .login-brand h1 { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+    .login-brand p { font-size: 0.72rem; color: var(--blue-dark); font-weight: 700; }
+
+    .mode-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; margin-bottom: 16px; background: var(--blue-soft); color: var(--blue-dark); }
+    .mode-badge.cloud { background: #dcfce7; color: #166534; }
+    .error-msg { color: var(--danger); font-size: 0.82rem; font-weight: 700; margin-top: 10px; min-height: 18px; }
+
+    .admin-app { display: none; padding-bottom: 90px; }
+    .admin-app.active { display: block; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: linear-gradient(135deg, var(--ocean-top), var(--ocean-mid)); color: var(--white); padding: 12px 16px; }
+    .topbar-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .top-left { display: flex; align-items: center; gap: 10px; }
+    .top-logo { width: 38px; height: 38px; border-radius: 10px; background: var(--white); padding: 4px; }
+    .top-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .top-title { font-weight: 800; font-size: 0.98rem; }
+    .top-status { font-size: 0.7rem; color: rgba(255, 255, 255, 0.85); }
+    .top-actions { display: flex; gap: 8px; }
+
+    .tabs-bar { position: sticky; top: 62px; z-index: 30; background: var(--white); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tabs-inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 6px; padding: 10px 16px; }
+    .tab-btn { background: var(--surface); border: 1px solid var(--border); color: #475569; padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .tab-btn.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+
+    .workspace { max-width: 1100px; margin: 18px auto 0; padding: 0 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .info-banner { background: var(--blue-soft); border: 1px solid #bae6fd; color: var(--blue-dark); border-radius: 14px; padding: 12px 16px; font-size: 0.82rem; font-weight: 600; margin-bottom: 16px; }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .card-head h2 { font-size: 1.1rem; font-weight: 800; }
+    .card-head p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: #334155; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 0.86rem; font-weight: 600; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); background: var(--white); }
+
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .item-box { background: #f8fbff; border: 1px solid #dbeafe; border-radius: 14px; padding: 15px; }
+    .item-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #dbeafe; flex-wrap: wrap; }
+    .item-bar strong { font-size: 0.94rem; color: var(--blue-dark); }
+    .item-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .img-picker { display: flex; align-items: center; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 10px; flex-wrap: wrap; }
+    .img-thumb { width: 64px; height: 64px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.7rem; color: var(--muted); flex-shrink: 0; }
+    .img-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .img-controls { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 7px; }
+    .img-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 16px; border-radius: 999px; border: 1.5px solid transparent; font-size: 0.79rem; font-weight: 800; cursor: pointer; }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-blue { background: var(--blue); color: var(--white); }
+    .btn-outline { background: var(--white); border-color: var(--blue); color: var(--blue-dark); }
+    .btn-top { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); color: var(--white); }
+    .btn-soft { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: 0.73rem; }
+    .btn-full { width: 100%; padding: 13px 18px; font-size: 0.88rem; border-radius: 12px; }
+
+    .size-meter { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; margin-bottom: 14px; }
+    .save-dock { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 45; background: var(--white); border-top: 1px solid var(--border); padding: 10px 16px; display: flex; justify-content: center; gap: 10px; }
+    .toast { position: fixed; top: 76px; right: 16px; z-index: 90; background: #065f46; color: var(--white); padding: 11px 16px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; display: none; }
+    .toast.show { display: block; }
+    .toast.err { background: #b91c1c; }
+
+    @media (max-width: 760px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <!-- PRIVATE LOGIN SCREEN -->
+  <section class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo"><img id="loginLogoImg" src="assets/safar-logo.png" alt="SAFAR"></div>
+        <div>
+          <h1>SAFAR Admin</h1>
+          <p>Restricted Owner Access</p>
+        </div>
+      </div>
+      <div class="mode-badge" id="loginModeBadge">Checking Security Mode...</div>
+
+      <form id="cloudLoginForm" style="display:none;">
+        <div class="field"><label for="cloudEmail">Admin Email</label><input type="email" id="cloudEmail" required></div>
+        <div class="field"><label for="cloudPass">Password</label><input type="password" id="cloudPass" required></div>
+        <button class="btn btn-orange btn-full" type="submit">Sign In</button>
+      </form>
+
+      <form id="localLoginForm" style="display:none;">
+        <div class="field">
+          <label for="localPin">Admin Passcode</label>
+          <input type="password" id="localPin" inputmode="numeric" placeholder="Enter your private passcode" required>
+        </div>
+        <button class="btn btn-orange btn-full" type="submit">Unlock Dashboard</button>
+      </form>
+
+      <div class="error-msg" id="loginError"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN WORKSPACE -->
+  <div class="admin-app" id="adminApp">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="top-left">
+          <div class="top-logo"><img id="topLogoImg" src="assets/safar-logo.png" alt="SAFAR"></div>
+          <div>
+            <div class="top-title">SAFAR Admin Panel</div>
+            <div class="top-status" id="modeStatusText">Local Preview Mode</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <a class="btn btn-top btn-sm" href="index.html" target="_blank">View Website</a>
+          <button class="btn btn-top btn-sm" type="button" id="btnLogout">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <div class="tabs-inner">
+        <button class="tab-btn active" type="button" data-tab="brand">Header &amp; Brand</button>
+        <button class="tab-btn" type="button" data-tab="fleet">Fleet &amp; Auto-Rates</button>
+        <button class="tab-btn" type="button" data-tab="packages">Packages &amp; Routes</button>
+        <button class="tab-btn" type="button" data-tab="promos">Sliders &amp; Promos</button>
+        <button class="tab-btn" type="button" data-tab="wedding">Wedding &amp; Reviews</button>
+        <button class="tab-btn" type="button" data-tab="contact">Pricing, WhatsApp &amp; Units</button>
+        <button class="tab-btn" type="button" data-tab="publish">Security &amp; Publish</button>
+      </div>
+    </nav>
+
+    <main class="workspace">
+      <div class="info-banner" id="modeInfoBanner"></div>
+
+      <!-- TAB 1: HEADER & BRAND -->
+      <section class="tab-panel active" id="tab-brand">
+        <div class="card">
+          <div class="card-head"><div><h2>Header, Logo &amp; Stats</h2><p>Top SAFAR logo, header title, Vindhya tagline aur rating update karein.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="bName">Header Title</label><input type="text" id="bName"></div>
+            <div class="field"><label for="bSub">Header Subtitle</label><input type="text" id="bSub"></div>
+          </div>
+          <div class="field">
+            <label>SAFAR Logo Image</label>
+            <div class="img-picker">
+              <div class="img-thumb"><img id="prevMainLogo" alt="Logo"></div>
+              <div class="img-controls">
+                <input type="text" id="bLogoUrl" placeholder="assets/safar-logo.png or Upload">
+                <div class="img-btn-row">
+                  <label class="btn btn-outline btn-sm">Upload Logo<input type="file" accept="image/*" hidden data-up="bLogoUrl" data-prev="prevMainLogo" data-max="420"></label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label for="bKicker">Booking Card Top Tagline</label><input type="text" id="bKicker"></div>
+          <div class="grid-2">
+            <div class="field"><label for="bRating">Rating (e.g. 4.9)</label><input type="text" id="bRating"></div>
+            <div class="field"><label for="bTrips">Happy Trips (e.g. 2,500+)</label><input type="text" id="bTrips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FLEET & RATES (Backend Rate Calculation Only) -->
+      <section class="tab-panel" id="tab-fleet">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Manage Fleet &amp; Background Rates (<span id="fleetCount">0</span>)</h2><p>Yahan set kiya ₹/km sirf auto-fare calculation ke liye use hota hai — public cab cards par "/km" nahi dikhega.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddCar">+ Add New Car</button>
+          </div>
+          <div class="item-list" id="fleetList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DARSHAN PACKAGES & ROUTES -->
+      <section class="tab-panel" id="tab-packages">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Darshan &amp; Tour Packages (Auto-Sliding Row)</h2><p>Tap to Quick Book packages add/edit/delete karein.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddPkg">+ Add Package</button>
+          </div>
+          <div class="item-list" id="pkgList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Auto-Distance Routes</h2><p>From aur To select karte hi automatic km distance set hoga.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddRoute">+ Add Route</button>
+          </div>
+          <div class="item-list" id="routeList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SLIDERS & PROMOS -->
+      <section class="tab-panel" id="tab-promos">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Promo Codes (Checkout Discount Engine)</h2><p>AKS100, SAFAR10 ya naya promo code add karein.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddPromo">+ Add Promo Code</button>
+          </div>
+          <div class="item-list" id="promoList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Top Auto-Sliding Cards (SAFAR, Promos &amp; Trusted Drivers)</h2><p>Booking box ke neeche ek line me slide hone wale cards.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddBanner">+ Add Slide Card</button>
+          </div>
+          <div class="item-list" id="bannerList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: WEDDING & REVIEWS -->
+      <section class="tab-panel" id="tab-wedding">
+        <div class="card">
+          <div class="card-head"><div><h2>Wedding &amp; VIP Fleet Banner</h2><p>Decorated cars aur bulk Baraat booking section update karein.</p></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="wBadge">Yellow Badge</label><input type="text" id="wBadge"></div>
+            <div class="field"><label for="wTitle">Fleet Heading</label><input type="text" id="wTitle"></div>
+          </div>
+          <div class="field"><label for="wDesc">Description</label><textarea id="wDesc" rows="2"></textarea></div>
+          <div class="field"><label for="wChips">Tags (comma se alag karein)</label><input type="text" id="wChips"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Customer Reviews (Auto-Sliding Row)</h2><p>Verified traveler reviews add ya delete karein.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddReview">+ Add Review</button>
+          </div>
+          <div class="item-list" id="reviewList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PRICING, WHATSAPP & UNITS -->
+      <section class="tab-panel" id="tab-contact">
+        <div class="card">
+          <div class="card-head"><div><h2>Taxes, Allowances, WhatsApp &amp; UPI</h2><p>Fare Breakup charges, WhatsApp booking number aur UPI ID yahan se control karein.</p></div></div>
+          <div class="grid-3">
+            <div class="field"><label for="cWa">WhatsApp Number (91...)</label><input type="text" id="cWa"></div>
+            <div class="field"><label for="cPhone">Display Phone</label><input type="text" id="cPhone"></div>
+            <div class="field"><label for="cEmail">Email</label><input type="email" id="cEmail"></div>
+            <div class="field"><label for="cOffice">Office Address</label><input type="text" id="cOffice"></div>
+            <div class="field"><label for="cUpi">UPI ID (e.g. Q149182012@ybl)</label><input type="text" id="cUpi"></div>
+            <div class="field"><label for="cAllow">Driver Allowance (₹)</label><input type="number" id="cAllow"></div>
+            <div class="field"><label for="cGst">GST (%)</label><input type="number" id="cGst"></div>
+            <div class="field"><label for="cCarrier">Luggage Carrier Add-on (₹)</label><input type="number" id="cCarrier"></div>
+            <div class="field"><label for="cPrepay">Prepay Instant Discount (₹)</label><input type="number" id="cPrepay"></div>
+            <div class="field"><label for="cExHr">Extra Hour / Waiting (₹/hr)</label><input type="number" id="cExHr"></div>
+            <div class="field"><label for="cNight">Night Allowance 10PM–6AM (₹)</label><input type="number" id="cNight"></div>
+            <div class="field"><label for="cCopy">Footer Copyright</label><input type="text" id="cCopy"></div>
+          </div>
+          <div class="field"><label for="cAbout">Footer About Line</label><textarea id="cAbout" rows="2"></textarea></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Our Units (AKS Empire Links)</h2><p>Neeche "OUR UNITS" buttons update karein.</p></div>
+            <button class="btn btn-blue btn-sm" type="button" id="btnAddUnit">+ Add Unit</button>
+          </div>
+          <div class="item-list" id="unitList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SECURITY & PUBLISH -->
+      <section class="tab-panel" id="tab-publish">
+        <div class="card">
+          <div class="card-head"><div><h2>Security Passcode, Export &amp; Backup</h2><p>Apna private passcode turant badlein aur changes live publish karein.</p></div></div>
+          <div class="size-meter"><span>Total Content Size:</span><strong id="sizeText">0 KB / 900 KB</strong></div>
+          <div class="img-btn-row" style="margin-bottom:16px;">
+            <button class="btn btn-orange" type="button" id="btnExport">Download safar-data.json</button>
+            <label class="btn btn-outline">Import safar-data.json<input type="file" accept=".json,application/json" hidden id="inputImport"></label>
+            <button class="btn btn-danger" type="button" id="btnReset">Reset Defaults</button>
+          </div>
+          <div class="grid-2" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+            <div class="field"><label for="newPin">Set New Private Admin Passcode (Min 4 digits)</label><input type="password" id="newPin" inputmode="numeric" placeholder="Enter strong secret passcode"></div>
+            <div class="field" style="justify-content:flex-end;"><button class="btn btn-blue" type="button" id="btnPin">Save New Passcode</button></div>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);line-height:1.6;margin-top:10px;">
+            <strong>Best Security Tip:</strong> Live cloud updates aur strong login ke liye <code>firebase-config.js</code> me Firebase Email/Password Auth enable karein. Public website par kahin bhi admin link nahi dikhta — aap seedha <code>/admin.html</code> bookmark karke open kar sakte hain.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <div class="save-dock">
+      <button class="btn btn-orange" type="button" id="btnSaveAll">Save All Changes</button>
+      <button class="btn btn-outline" type="button" id="btnQuickExport">Export JSON</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=3"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var STORAGE_KEY = 'safar_cms_data_v1';
+    var PIN_KEY = 'safar_admin_pin_v2';
+    var SESSION_KEY = 'safar_admin_session_v2';
+
+    var DEFAULT_DATA = {
+      updatedAt: 0,
+      brand: {
+        name: 'Outstation Cabs',
+        subtitle: 'SAFAR • Car Rentals & Taxi',
+        logo: 'assets/safar-logo.png',
+        kicker: "VINDHYA'S PREMIER INTERCITY CABS",
+        rating: '4.9',
+        happyTrips: '2,500+'
+      },
+      banners: [
+        { tag: 'CELEBRATING', title: '6 YEARS OF SAFAR', subtitle: 'AKS Lifestyle & Services • AKS Empire', code: '', btnText: '', theme: 'celebrate' },
+        { tag: 'OFFER', title: 'Up to 10% OFF', subtitle: 'On all outstation & round-trip rides — Code SAFAR10', code: 'SAFAR10', btnText: 'Apply SAFAR10', theme: 'offer' },
+        { tag: 'FIRST RIDE', title: 'Flat ₹100 OFF', subtitle: 'Instant discount on your booking — Code AKS100', code: 'AKS100', btnText: 'Apply AKS100', theme: 'offer' },
+        { tag: 'TRUSTED DRIVERS', title: '100% Verified Chauffeurs', subtitle: 'Polite highway drivers, clean AC cabs & 24×7 support', code: '', btnText: '', theme: 'trust' }
+      ],
+      fleet: [
+        { id: 'swift', name: 'Swift', subtitle: 'or similar', category: 'Hatchback', badge: 'Lowest Price', badgeColor: 'yellow', fuel: 'CNG / Diesel', rating: '4.6', discountPct: 12, rateKm: 12, oneWayMult: 1.54, local2h: 599, local4h: 899, local6h: 1199, local8h: 1499, local12h: 1999, seats: 4, bags: 1, ac: 'AC', extraKm: 15, image: '' },
+        { id: 'verna', name: 'Hyundai Verna', subtitle: 'exact model', category: 'Sedan', badge: 'Comfort Sedan', badgeColor: 'blue', fuel: 'Petrol / Diesel', rating: '4.8', discountPct: 12, rateKm: 14, oneWayMult: 1.43, local2h: 749, local4h: 1099, local6h: 1399, local8h: 1799, local12h: 2399, seats: 4, bags: 2, ac: 'AC', extraKm: 16, image: '' },
+        { id: 'ertiga', name: 'Maruti Ertiga', subtitle: 'or similar', category: 'SUV', badge: 'Family MPV', badgeColor: 'blue', fuel: 'CNG / Petrol', rating: '4.7', discountPct: 12, rateKm: 15, oneWayMult: 1.48, local2h: 799, local4h: 1199, local6h: 1499, local8h: 1899, local12h: 2499, seats: 6, bags: 3, ac: 'AC', extraKm: 17, image: '' },
+        { id: 'bolero', name: 'Mahindra Bolero', subtitle: 'exact model', category: 'SUV', badge: 'All-Terrain SUV', badgeColor: 'blue', fuel: 'Diesel', rating: '4.7', discountPct: 10, rateKm: 16, oneWayMult: 1.45, local2h: 849, local4h: 1249, local6h: 1599, local8h: 1999, local12h: 2599, seats: 7, bags: 3, ac: 'AC', extraKm: 18, image: '' },
+        { id: 'scorpio', name: 'Scorpio Classic', subtitle: 'exact model', category: 'SUV', badge: 'Signature SUV', badgeColor: 'navy', fuel: 'Diesel', rating: '4.9', discountPct: 10, rateKm: 17, oneWayMult: 1.46, local2h: 899, local4h: 1349, local6h: 1699, local8h: 2149, local12h: 2799, seats: 7, bags: 3, ac: 'AC', extraKm: 19, image: '' },
+        { id: 'scorpion', name: 'Scorpio N', subtitle: 'exact model', category: 'Premium', badge: 'Premium SUV', badgeColor: 'navy', fuel: 'Diesel', rating: '4.9', discountPct: 10, rateKm: 18, oneWayMult: 1.48, local2h: 999, local4h: 1499, local6h: 1899, local8h: 2399, local12h: 3149, seats: 7, bags: 3, ac: 'AC', extraKm: 20, image: '' },
+        { id: 'crysta', name: 'Innova Crysta', subtitle: 'exact model', category: 'Premium', badge: 'Executive VIP', badgeColor: 'navy', fuel: 'Diesel', rating: '4.9', discountPct: 10, rateKm: 20, oneWayMult: 1.45, local2h: 1149, local4h: 1699, local6h: 2099, local8h: 2699, local12h: 3499, seats: 7, bags: 4, ac: 'AC', extraKm: 22, image: '' }
+      ],
+      routes: [
+        { from: 'Rewa, Madhya Pradesh', to: 'Prayagraj, Uttar Pradesh', km: 149 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Satna, Madhya Pradesh', km: 59 },
+        { from: 'Govindgarh, Madhya Pradesh', to: 'Rewa, Madhya Pradesh', km: 19 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Varanasi, Uttar Pradesh', km: 229 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Jabalpur, Madhya Pradesh', km: 239 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Maihar Devi, Madhya Pradesh', km: 119 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Chitrakoot Dham, Uttar Pradesh', km: 129 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Rewa Airport (Chorhata)', km: 15 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Prayagraj Airport (Bamrauli)', km: 149 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Varanasi Airport (Babatpur)', km: 249 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Ayodhya Dham, Uttar Pradesh', km: 299 },
+        { from: 'Rewa, Madhya Pradesh', to: 'Katni, Madhya Pradesh', km: 149 }
+      ],
+      packages: [
+        { tag: 'DARSHAN', title: 'Maihar Devi', from: 'Rewa, Madhya Pradesh', to: 'Maihar Devi, Madhya Pradesh', tripType: 'roundtrip', km: 239, price: 3685 },
+        { tag: 'DARSHAN', title: 'Chitrakoot Dham', from: 'Rewa, Madhya Pradesh', to: 'Chitrakoot Dham, Uttar Pradesh', tripType: 'roundtrip', km: 259, price: 3885 },
+        { tag: 'SANGAM', title: 'Prayagraj Sangam', from: 'Rewa, Madhya Pradesh', to: 'Prayagraj, Uttar Pradesh', tripType: 'roundtrip', km: 299, price: 4485 },
+        { tag: 'KASHI', title: 'Varanasi Kashi', from: 'Rewa, Madhya Pradesh', to: 'Varanasi, Uttar Pradesh', tripType: 'roundtrip', km: 459, price: 5999 },
+        { tag: 'DARSHAN', title: 'Ayodhya Ram Mandir', from: 'Rewa, Madhya Pradesh', to: 'Ayodhya Dham, Uttar Pradesh', tripType: 'roundtrip', km: 599, price: 7499 }
+      ],
+      promos: [
+        { code: 'AKS100', type: 'flat', value: 100, maxDiscount: 100, label: 'Flat ₹100 OFF' },
+        { code: 'SAFAR10', type: 'percent', value: 10, maxDiscount: 500, label: '10% OFF' }
+      ],
+      wedding: {
+        badge: 'WEDDING & VIP FLEET',
+        title: 'Scorpio N • Innova Crysta • Verna',
+        description: 'Decorated cars & bulk Baraat bookings in Rewa & Vindhya',
+        chips: ['Flower Decoration', 'Bulk Baraat Convoy', 'VIP Drivers']
+      },
+      reviews: [
+        { name: 'Rahul Tiwari', route: 'Rewa to Prayagraj', stars: 5, quote: 'Clean Scorpio Classic, polite driver, aur bilkul time par pickup mila.' },
+        { name: 'Prashant Mishra', route: 'Chitrakoot Dham Round Trip', stars: 5, quote: 'Family darshan ke liye Innova Crysta book ki thi. Bilkul comfortable ride rahi.' },
+        { name: 'Anjali Singh', route: 'Rewa to Varanasi Airport', stars: 5, quote: 'Subah 5 baje ka pickup tha, driver time se pehle pahunch gaye. Best taxi service.' },
+        { name: 'Vikas Dwivedi', route: 'Rewa to Jabalpur', stars: 5, quote: 'Zero hidden charges, jo fare website par dikha wahi pay kiya. Great experience.' }
+      ],
+      units: [
+        { name: 'AKS ENTERPRISES', link: 'https://aksempires.github.io/Solvia/' },
+        { name: 'AKS TECHNOLOGY', link: 'https://aksempires.github.io/Kreon/' },
+        { name: 'AKS FINANCIAL SERVICES', link: 'https://aksempires.github.io/Artham/' },
+        { name: 'AKS HOME CONNECT', link: 'https://aksempires.github.io/Roomzy/' }
+      ],
+      contact: {
+        whatsapp: '919630115035',
+        phoneDisplay: '+91 96301 15035',
+        email: 'contact@aksempire.com',
+        office: 'Govindgarh, District Rewa (M.P.)',
+        upiId: 'Q149182012@ybl',
+        driverAllowance: 500,
+        gstPercent: 5,
+        carrierCharge: 149,
+        prepayDiscount: 220,
+        extraHourCharge: 150,
+        nightAllowance: 300,
+        footerAbout: 'A venture of AKS Lifestyle & Services (AKS Empire) — Govindgarh, District Rewa, Madhya Pradesh.',
+        footerCopyright: 'SAFAR — AKS Empire. All Rights Reserved.'
+      }
+    };
+
+    var state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    var isCloud = false, db = null, auth = null;
+
+    function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function escA(s) { return escH(s).replace(/"/g, '&quot;'); }
+    function toast(msg, err) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (err ? ' err' : '');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(function () { t.className = 'toast'; }, 3200);
+    }
+
+    function hasFirebase() {
+      var cfg = window.SAFAR_FIREBASE_CONFIG;
+      return !!(cfg && cfg.apiKey && cfg.projectId && typeof firebase !== 'undefined');
+    }
+
+    function mergeDefaults(inc) {
+      var base = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (!inc || typeof inc !== 'object') return base;
+      Object.keys(base).forEach(function (k) {
+        if (inc[k] !== undefined) {
+          if (Array.isArray(base[k])) base[k] = Array.isArray(inc[k]) ? inc[k] : base[k];
+          else if (base[k] && typeof base[k] === 'object') base[k] = Object.assign({}, base[k], inc[k]);
+          else base[k] = inc[k];
+        }
+      });
+      return base;
+    }
+
+    function compressImg(file, maxPx, cb) {
+      var r = new FileReader();
+      r.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.width, h = img.height, m = maxPx || 420;
+          if (w > m || h > m) {
+            if (w >= h) { h = Math.round(h * (m / w)); w = m; }
+            else { w = Math.round(w * (m / h)); h = m; }
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var out = cv.toDataURL('image/webp', 0.82);
+          if (out.indexOf('data:image/webp') !== 0) out = cv.toDataURL('image/jpeg', 0.82);
+          cb(out);
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function updateSize() {
+      var kb = Math.round(new Blob([JSON.stringify(state)]).size / 1024);
+      var el = document.getElementById('sizeText');
+      if (el) {
+        el.textContent = kb + ' KB / 900 KB';
+        el.style.color = kb > 850 ? '#dc2626' : (kb > 600 ? '#d97706' : '#059669');
+      }
+      return kb;
+    }
+
+    function moveItem(arr, i, d, fn) {
+      var t = i + d;
+      if (t < 0 || t >= arr.length) return;
+      var tmp = arr[i]; arr[i] = arr[t]; arr[t] = tmp;
+      fn();
+    }
+
+    function fillFields() {
+      var s = state;
+      document.getElementById('bName').value = s.brand.name || '';
+      document.getElementById('bSub').value = s.brand.subtitle || '';
+      document.getElementById('bLogoUrl').value = s.brand.logo || '';
+      document.getElementById('prevMainLogo').src = s.brand.logo || 'assets/safar-logo.png';
+      document.getElementById('topLogoImg').src = s.brand.logo || 'assets/safar-logo.png';
+      document.getElementById('bKicker').value = s.brand.kicker || '';
+      document.getElementById('bRating').value = s.brand.rating || '';
+      document.getElementById('bTrips').value = s.brand.happyTrips || '';
+
+      document.getElementById('wBadge').value = s.wedding.badge || '';
+      document.getElementById('wTitle').value = s.wedding.title || '';
+      document.getElementById('wDesc').value = s.wedding.description || '';
+      document.getElementById('wChips').value = (s.wedding.chips || []).join(', ');
+
+      document.getElementById('cWa').value = s.contact.whatsapp || '';
+      document.getElementById('cPhone').value = s.contact.phoneDisplay || '';
+      document.getElementById('cEmail').value = s.contact.email || '';
+      document.getElementById('cOffice').value = s.contact.office || '';
+      document.getElementById('cUpi').value = s.contact.upiId || '';
+      document.getElementById('cAllow').value = s.contact.driverAllowance || 500;
+      document.getElementById('cGst').value = s.contact.gstPercent || 5;
+      document.getElementById('cCarrier').value = s.contact.carrierCharge || 149;
+      document.getElementById('cPrepay').value = s.contact.prepayDiscount || 220;
+      document.getElementById('cExHr').value = s.contact.extraHourCharge || 150;
+      document.getElementById('cNight').value = s.contact.nightAllowance || 300;
+      document.getElementById('cCopy').value = s.contact.footerCopyright || '';
+      document.getElementById('cAbout').value = s.contact.footerAbout || '';
+
+      renderFleetList(); renderPkgList(); renderRouteList();
+      renderPromoList(); renderBannerList(); renderReviewList(); renderUnitList();
+      updateSize();
+    }
+
+    function readFields() {
+      state.brand.name = document.getElementById('bName').value.trim() || 'Outstation Cabs';
+      state.brand.subtitle = document.getElementById('bSub').value.trim();
+      state.brand.logo = document.getElementById('bLogoUrl').value.trim() || 'assets/safar-logo.png';
+      state.brand.kicker = document.getElementById('bKicker').value.trim();
+      state.brand.rating = document.getElementById('bRating').value.trim();
+      state.brand.happyTrips = document.getElementById('bTrips').value.trim();
+
+      state.wedding.badge = document.getElementById('wBadge').value.trim();
+      state.wedding.title = document.getElementById('wTitle').value.trim();
+      state.wedding.description = document.getElementById('wDesc').value.trim();
+      state.wedding.chips = document.getElementById('wChips').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+
+      state.contact.whatsapp = document.getElementById('cWa').value.replace(/\D/g, '');
+      state.contact.phoneDisplay = document.getElementById('cPhone').value.trim();
+      state.contact.email = document.getElementById('cEmail').value.trim();
+      state.contact.office = document.getElementById('cOffice').value.trim();
+      state.contact.upiId = document.getElementById('cUpi').value.trim();
+      state.contact.driverAllowance = Number(document.getElementById('cAllow').value) || 500;
+      state.contact.gstPercent = Number(document.getElementById('cGst').value) || 5;
+      state.contact.carrierCharge = Number(document.getElementById('cCarrier').value) || 149;
+      state.contact.prepayDiscount = Number(document.getElementById('cPrepay').value) || 220;
+      state.contact.extraHourCharge = Number(document.getElementById('cExHr').value) || 150;
+      state.contact.nightAllowance = Number(document.getElementById('cNight').value) || 300;
+      state.contact.footerCopyright = document.getElementById('cCopy').value.trim();
+      state.contact.footerAbout = document.getElementById('cAbout').value.trim();
+      state.updatedAt = Date.now();
+    }
+
+    function renderFleetList() {
+      var list = document.getElementById('fleetList');
+      document.getElementById('fleetCount').textContent = state.fleet.length;
+      list.innerHTML = '';
+      state.fleet.forEach(function (car, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(car.name || 'Car') + ' (' + escH(car.category) + ')</strong>' +
+            '<div class="item-tools">' +
+              '<button class="btn btn-soft btn-sm" type="button" data-cu="' + i + '">Up</button>' +
+              '<button class="btn btn-soft btn-sm" type="button" data-cd="' + i + '">Down</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-cx="' + i + '">Delete</button>' +
+            '</div></div>' +
+          '<div class="grid-4">' +
+            '<div class="field"><label>Car Name</label><input type="text" value="' + escA(car.name) + '" data-cf="name" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Category</label><select data-cf="category" data-i="' + i + '">' +
+              ['Hatchback', 'Sedan', 'SUV', 'Premium'].map(function (ct) { return '<option value="' + ct + '"' + (car.category === ct ? ' selected' : '') + '>' + ct + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div class="field"><label>Badge Text</label><input type="text" value="' + escA(car.badge) + '" data-cf="badge" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Fuel Type</label><input type="text" value="' + escA(car.fuel) + '" data-cf="fuel" data-i="' + i + '"></div>' +
+          '</div>' +
+          '<div class="grid-4">' +
+            '<div class="field"><label>Internal Rate ₹/km</label><input type="number" value="' + escA(car.rateKm) + '" data-cf="rateKm" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Discount Badge %</label><input type="number" value="' + escA(car.discountPct || 12) + '" data-cf="discountPct" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Seats</label><input type="number" value="' + escA(car.seats) + '" data-cf="seats" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Bags</label><input type="number" value="' + escA(car.bags) + '" data-cf="bags" data-i="' + i + '"></div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Local 4Hr/40km (₹)</label><input type="number" value="' + escA(car.local4h) + '" data-cf="local4h" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Local 8Hr/80km (₹)</label><input type="number" value="' + escA(car.local8h) + '" data-cf="local8h" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Local 12Hr/120km (₹)</label><input type="number" value="' + escA(car.local12h) + '" data-cf="local12h" data-i="' + i + '"></div>' +
+          '</div>' +
+          '<div class="field"><label>Car Photo</label>' +
+            '<div class="img-picker">' +
+              '<div class="img-thumb">' + (car.image ? '<img src="' + escA(car.image) + '" alt="Car">' : 'SVG') + '</div>' +
+              '<div class="img-controls">' +
+                '<input type="text" value="' + escA(car.image) + '" placeholder="Images/swift.jpg ya Upload karein" data-cf="image" data-i="' + i + '">' +
+                '<div class="img-btn-row">' +
+                  '<label class="btn btn-outline btn-sm">Upload Photo<input type="file" accept="image/*" hidden data-cfile="' + i + '"></label>' +
+                  '<button class="btn btn-soft btn-sm" type="button" data-cclr="' + i + '">Clear</button>' +
+                '</div></div></div></div>';
+        list.appendChild(box);
+      });
+
+      list.querySelectorAll('[data-cf]').forEach(function (el) {
+        var evName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evName, function () {
+          state.fleet[+el.dataset.i][el.dataset.cf] = el.type === 'number' ? Number(el.value) : el.value;
+        });
+      });
+      list.querySelectorAll('[data-cfile]').forEach(function (el) {
+        el.addEventListener('change', function () {
+          if (!el.files || !el.files[0]) return;
+          var idx = +el.dataset.cfile;
+          compressImg(el.files[0], 380, function (url) { state.fleet[idx].image = url; renderFleetList(); updateSize(); toast('Car photo uploaded!'); });
+        });
+      });
+      list.querySelectorAll('[data-cclr]').forEach(function (el) { el.addEventListener('click', function () { state.fleet[+el.dataset.cclr].image = ''; renderFleetList(); updateSize(); }); });
+      list.querySelectorAll('[data-cu]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.fleet, +el.dataset.cu, -1, renderFleetList); }); });
+      list.querySelectorAll('[data-cd]').forEach(function (el) { el.addEventListener('click', function () { moveItem(state.fleet, +el.dataset.cd, 1, renderFleetList); }); });
+      list.querySelectorAll('[data-cx]').forEach(function (el) { el.addEventListener('click', function () { if (confirm('Delete car?')) { state.fleet.splice(+el.dataset.cx, 1); renderFleetList(); updateSize(); } }); });
+    }
+
+    function renderPkgList() {
+      var list = document.getElementById('pkgList');
+      list.innerHTML = '';
+      state.packages.forEach(function (p, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(p.title || 'Package') + '</strong><button class="btn btn-danger btn-sm" type="button" data-px="' + i + '">Delete</button></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Tag (DARSHAN / SANGAM)</label><input type="text" value="' + escA(p.tag) + '" data-pf="tag" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Package Name</label><input type="text" value="' + escA(p.title) + '" data-pf="title" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Starting Price (₹)</label><input type="number" value="' + escA(p.price) + '" data-pf="price" data-i="' + i + '"></div>' +
+          '</div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>From City</label><input type="text" value="' + escA(p.from) + '" data-pf="from" data-i="' + i + '"></div>' +
+            '<div class="field"><label>To Destination</label><input type="text" value="' + escA(p.to) + '" data-pf="to" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Total KM</label><input type="number" value="' + escA(p.km) + '" data-pf="km" data-i="' + i + '"></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-pf]').forEach(function (el) {
+        el.addEventListener('input', function () { state.packages[+el.dataset.i][el.dataset.pf] = el.type === 'number' ? Number(el.value) : el.value; });
+      });
+      list.querySelectorAll('[data-px]').forEach(function (el) { el.addEventListener('click', function () { state.packages.splice(+el.dataset.px, 1); renderPkgList(); }); });
+    }
+
+    function renderRouteList() {
+      var list = document.getElementById('routeList');
+      list.innerHTML = '';
+      state.routes.forEach(function (r, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="grid-4">' +
+            '<div class="field"><label>From</label><input type="text" value="' + escA(r.from) + '" data-rf="from" data-i="' + i + '"></div>' +
+            '<div class="field"><label>To</label><input type="text" value="' + escA(r.to) + '" data-rf="to" data-i="' + i + '"></div>' +
+            '<div class="field"><label>One-Way KM</label><input type="number" value="' + escA(r.km) + '" data-rf="km" data-i="' + i + '"></div>' +
+            '<div class="field" style="justify-content:flex-end;"><button class="btn btn-danger btn-sm" type="button" data-rx="' + i + '">Remove</button></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-rf]').forEach(function (el) {
+        el.addEventListener('input', function () { state.routes[+el.dataset.i][el.dataset.rf] = el.type === 'number' ? Number(el.value) : el.value; });
+      });
+      list.querySelectorAll('[data-rx]').forEach(function (el) { el.addEventListener('click', function () { state.routes.splice(+el.dataset.rx, 1); renderRouteList(); }); });
+    }
+
+    function renderPromoList() {
+      var list = document.getElementById('promoList');
+      list.innerHTML = '';
+      state.promos.forEach(function (p, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(p.code) + '</strong><button class="btn btn-danger btn-sm" type="button" data-prx="' + i + '">Delete</button></div>' +
+          '<div class="grid-4">' +
+            '<div class="field"><label>Code</label><input type="text" value="' + escA(p.code) + '" data-prf="code" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Type</label><select data-prf="type" data-i="' + i + '"><option value="flat"' + (p.type === 'flat' ? ' selected' : '') + '>Flat ₹</option><option value="percent"' + (p.type === 'percent' ? ' selected' : '') + '>Percent %</option></select></div>' +
+            '<div class="field"><label>Value</label><input type="number" value="' + escA(p.value) + '" data-prf="value" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Label</label><input type="text" value="' + escA(p.label) + '" data-prf="label" data-i="' + i + '"></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-prf]').forEach(function (el) {
+        var evName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evName, function () {
+          var k = el.dataset.prf;
+          state.promos[+el.dataset.i][k] = el.type === 'number' ? Number(el.value) : (k === 'code' ? el.value.toUpperCase() : el.value);
+        });
+      });
+      list.querySelectorAll('[data-prx]').forEach(function (el) { el.addEventListener('click', function () { state.promos.splice(+el.dataset.prx, 1); renderPromoList(); }); });
+    }
+
+    function renderBannerList() {
+      var list = document.getElementById('bannerList');
+      list.innerHTML = '';
+      state.banners.forEach(function (b, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(b.title) + '</strong><button class="btn btn-danger btn-sm" type="button" data-bnx="' + i + '">Delete</button></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Tag</label><input type="text" value="' + escA(b.tag) + '" data-bnf="tag" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Title</label><input type="text" value="' + escA(b.title) + '" data-bnf="title" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Style</label><select data-bnf="theme" data-i="' + i + '">' +
+              '<option value="celebrate"' + (b.theme === 'celebrate' ? ' selected' : '') + '>SAFAR Anniversary (Logo)</option>' +
+              '<option value="offer"' + (b.theme === 'offer' ? ' selected' : '') + '>Promo Offer (Blue)</option>' +
+              '<option value="trust"' + (b.theme === 'trust' ? ' selected' : '') + '>Trusted Drivers (Teal)</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div class="grid-2">' +
+            '<div class="field"><label>Subtitle</label><input type="text" value="' + escA(b.subtitle) + '" data-bnf="subtitle" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Promo Code (Optional)</label><input type="text" value="' + escA(b.code) + '" data-bnf="code" data-i="' + i + '"></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-bnf]').forEach(function (el) {
+        var evName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evName, function () { state.banners[+el.dataset.i][el.dataset.bnf] = el.value; });
+      });
+      list.querySelectorAll('[data-bnx]').forEach(function (el) { el.addEventListener('click', function () { state.banners.splice(+el.dataset.bnx, 1); renderBannerList(); }); });
+    }
+
+    function renderReviewList() {
+      var list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      state.reviews.forEach(function (rv, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="item-bar"><strong>' + escH(rv.name) + '</strong><button class="btn btn-danger btn-sm" type="button" data-rvx="' + i + '">Delete</button></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>Customer Name</label><input type="text" value="' + escA(rv.name) + '" data-rvf="name" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Route</label><input type="text" value="' + escA(rv.route) + '" data-rvf="route" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Stars (1-5)</label><input type="number" min="1" max="5" value="' + escA(rv.stars) + '" data-rvf="stars" data-i="' + i + '"></div>' +
+          '</div>' +
+          '<div class="field"><label>Review Text</label><textarea rows="2" data-rvf="quote" data-i="' + i + '">' + escH(rv.quote) + '</textarea></div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-rvf]').forEach(function (el) {
+        el.addEventListener('input', function () { state.reviews[+el.dataset.i][el.dataset.rvf] = el.type === 'number' ? Number(el.value) : el.value; });
+      });
+      list.querySelectorAll('[data-rvx]').forEach(function (el) { el.addEventListener('click', function () { state.reviews.splice(+el.dataset.rvx, 1); renderReviewList(); }); });
+    }
+
+    function renderUnitList() {
+      var list = document.getElementById('unitList');
+      list.innerHTML = '';
+      state.units.forEach(function (u, i) {
+        var box = document.createElement('div');
+        box.className = 'item-box';
+        box.innerHTML =
+          '<div class="grid-3">' +
+            '<div class="field"><label>Unit Name</label><input type="text" value="' + escA(u.name) + '" data-uf="name" data-i="' + i + '"></div>' +
+            '<div class="field"><label>Portal Link</label><input type="url" value="' + escA(u.link) + '" data-uf="link" data-i="' + i + '"></div>' +
+            '<div class="field" style="justify-content:flex-end;"><button class="btn btn-danger btn-sm" type="button" data-ux="' + i + '">Remove</button></div>' +
+          '</div>';
+        list.appendChild(box);
+      });
+      list.querySelectorAll('[data-uf]').forEach(function (el) { el.addEventListener('input', function () { state.units[+el.dataset.i][el.dataset.uf] = el.value; }); });
+      list.querySelectorAll('[data-ux]').forEach(function (el) { el.addEventListener('click', function () { state.units.splice(+el.dataset.ux, 1); renderUnitList(); }); });
+    }
+
+    document.querySelectorAll('[data-up]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        if (!inp.files || !inp.files[0]) return;
+        compressImg(inp.files[0], Number(inp.dataset.max) || 420, function (url) {
+          document.getElementById(inp.dataset.up).value = url;
+          document.getElementById(inp.dataset.prev).src = url;
+          readFields(); updateSize(); toast('Image ready! Save All Changes dabayein.');
+        });
+      });
+    });
+
+    document.getElementById('btnAddCar').addEventListener('click', function () {
+      state.fleet.push({ id: 'car' + Date.now(), name: 'New Car', subtitle: 'or similar', category: 'SUV', badge: 'Comfort', badgeColor: 'blue', fuel: 'Diesel', rating: '4.8', discountPct: 10, rateKm: 16, oneWayMult: 1.45, local2h: 800, local4h: 1200, local6h: 1500, local8h: 1900, local12h: 2500, seats: 6, bags: 3, ac: 'AC', extraKm: 18, image: '' });
+      renderFleetList();
+    });
+    document.getElementById('btnAddPkg').addEventListener('click', function () { state.packages.push({ tag: 'DARSHAN', title: 'New Package', from: 'Rewa, Madhya Pradesh', to: 'Destination', tripType: 'roundtrip', km: 200, price: 3200 }); renderPkgList(); });
+    document.getElementById('btnAddRoute').addEventListener('click', function () { state.routes.push({ from: 'Rewa, Madhya Pradesh', to: 'New City', km: 100 }); renderRouteList(); });
+    document.getElementById('btnAddPromo').addEventListener('click', function () { state.promos.push({ code: 'NEW50', type: 'flat', value: 50, maxDiscount: 50, label: 'Flat ₹50 OFF' }); renderPromoList(); });
+    document.getElementById('btnAddBanner').addEventListener('click', function () { state.banners.push({ tag: 'OFFER', title: 'Special Offer', subtitle: 'Save on your next ride.', code: '', btnText: '', theme: 'offer' }); renderBannerList(); });
+    document.getElementById('btnAddReview').addEventListener('click', function () { state.reviews.push({ name: 'Customer', route: 'Rewa to Satna', stars: 5, quote: 'Smooth and punctual cab.' }); renderReviewList(); });
+    document.getElementById('btnAddUnit').addEventListener('click', function () { state.units.push({ name: 'AKS NEW UNIT', link: 'https://aksempire.com' }); renderUnitList(); });
+
+    function saveAll() {
+      readFields();
+      var kb = updateSize();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { toast('Storage full! Photos thoda kam karein.', true); return; }
+
+      if (isCloud && db) {
+        if (kb > 950) { toast('Size 950 KB limit cross ho gayi.', true); return; }
+        db.collection('siteContent').doc('safar').set(state)
+          .then(function () { toast('Cloud par Live Save ho gaya!'); })
+          .catch(function (err) { toast('Cloud error: ' + err.message, true); });
+      } else {
+        toast('Saved! View Website par test karein, ya Export JSON se publish karein.');
+      }
+    }
+
+    function exportJson() {
+      readFields();
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'safar-data.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('safar-data.json download ho gaya!');
+    }
+
+    document.getElementById('btnSaveAll').addEventListener('click', saveAll);
+    document.getElementById('btnExport').addEventListener('click', exportJson);
+    document.getElementById('btnQuickExport').addEventListener('click', exportJson);
+    document.getElementById('inputImport').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function (ev) {
+        try { state = mergeDefaults(JSON.parse(ev.target.result)); fillFields(); toast('Imported! Ab Save dabayein.'); }
+        catch (err) { toast('Invalid JSON file.', true); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+    document.getElementById('btnReset').addEventListener('click', function () {
+      if (!confirm('Reset SAFAR data to defaults?')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA)); fillFields(); saveAll();
+    });
+    document.getElementById('btnPin').addEventListener('click', function () {
+      var p = document.getElementById('newPin').value.trim();
+      if (p.length < 4) { toast('Min 4 digits passcode dalein.', true); return; }
+      localStorage.setItem(PIN_KEY, p);
+      document.getElementById('newPin').value = '';
+      toast('Private passcode updated!');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function openDash() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('adminApp').classList.add('active');
+      document.getElementById('modeStatusText').textContent = isCloud ? 'Firebase Cloud Live Mode' : 'Private Local + JSON Mode';
+      document.getElementById('modeInfoBanner').innerHTML = isCloud
+        ? '<strong>Cloud Live Mode Active:</strong> Har Save par SAFAR website turant sabhi visitors ke liye update hogi.'
+        : '<strong>Private Local + JSON Mode:</strong> Public website par admin link hidden hai. Edit karke <strong>Export JSON</strong> (<code>safar-data.json</code>) upload karein ya Firebase Auth connect karein.';
+
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { state = mergeDefaults(JSON.parse(raw)); } catch (e) {} }
+      fillFields();
+
+      if (isCloud && db) {
+        db.collection('siteContent').doc('safar').get().then(function (doc) {
+          if (doc.exists) { state = mergeDefaults(doc.data()); fillFields(); }
+        }).catch(function () {});
+      } else if (!raw && typeof fetch === 'function') {
+        fetch('safar-data.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { if (j) { state = mergeDefaults(j); fillFields(); } })
+          .catch(function () {});
+      }
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      if (isCloud && auth) auth.signOut().then(function () { location.reload(); });
+      else location.reload();
+    });
+
+    ['loginLogoImg', 'topLogoImg'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('error', function () {
+        if ((el.getAttribute('src') || '').indexOf('assets/') === 0) el.src = 'safar-logo.png';
+      });
+    });
+
+    /* Auth Bootstrap */
+    var badge = document.getElementById('loginModeBadge');
+    var errEl = document.getElementById('loginError');
+
+    if (hasFirebase()) {
+      isCloud = true;
+      if (!firebase.apps.length) firebase.initializeApp(window.SAFAR_FIREBASE_CONFIG);
+      db = firebase.firestore(); auth = firebase.auth();
+      badge.textContent = 'Firebase Cloud Auth'; badge.classList.add('cloud');
+      document.getElementById('cloudLoginForm').style.display = 'block';
+      auth.onAuthStateChanged(function (u) { if (u) openDash(); });
+      document.getElementById('cloudLoginForm').addEventListener('submit', function (e) {
+        e.preventDefault(); errEl.textContent = '';
+        auth.signInWithEmailAndPassword(document.getElementById('cloudEmail').value.trim(), document.getElementById('cloudPass').value)
+          .catch(function (er) { errEl.textContent = er.message || 'Authentication failed.'; });
+      });
+    } else {
+      isCloud = false;
+      badge.textContent = 'Private Owner Mode';
+      document.getElementById('localLoginForm').style.display = 'block';
+      if (sessionStorage.getItem(SESSION_KEY) === '1') { openDash(); }
+      else {
+        document.getElementById('localLoginForm').addEventListener('submit', function (e) {
+          e.preventDefault(); errEl.textContent = '';
+          var saved = localStorage.getItem(PIN_KEY) || '4564';
+          if (document.getElementById('localPin').value.trim() === saved) {
+            sessionStorage.setItem(SESSION_KEY, '1'); openDash();
+          } else { errEl.textContent = 'Incorrect passcode.'; }
+        });
+      }
+    }
+  })();
+  </script>
+</body>
+</html>
